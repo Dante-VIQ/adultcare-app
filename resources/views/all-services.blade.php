@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout title="Care Services | Memory Care, Assisted Living & Respite | Amazing Palace Auburn WA" description="Explore care services at Amazing Palace Adult Family Home in Auburn, WA: specialized memory care, assisted living, respite, rehabilitation and hospice support, plus pricing and payment options.">
     <!-- Hero Section -->
     <section class="relative hero-bg text-white py-24">
         <div class="absolute inset-0 bg-gradient-to-r from-purpleDeep to-purpleLight"></div>

@@ -6,10 +6,6 @@
     dignity, comfort and personal attention.')
 @section('keywords', 'about amazing palace, care philosophy, home care mission, personalized care home')
 
-@push('head')
-    <link rel="canonical" href="{{ url('/all-about') }}">
-@endpush
-
 @section('content')
     <!-- Hero Section -->
     <section class="relative hero-bg text-white py-24">

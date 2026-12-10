@@ -8,24 +8,33 @@ use Illuminate\Support\Facades\Cache;
 
 class BookingService
 {
-    private $workingHours = [
-        'start' => '09:00',
-        'end' => '17:00',
-        'lunch_start' => '12:00',
-        'lunch_end' => '13:00'
-    ];
+    private const BOOKING_TYPES = ['tour', 'assessment', 'virtual'];
 
-    private $timeSlots = [
-        'tour' => ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'],
-        'assessment' => ['09:00', '11:00', '14:00', '16:00'],
-        'virtual' => ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00']
-    ];
+    /**
+     * Slot rules live in config/booking.php so there is a single source of truth.
+     */
+    private function timeSlots(): array
+    {
+        return config('booking.time_slots');
+    }
 
-    private $maxBookingsPerSlot = [
-        'tour' => 3, // Max 3 tours at same time
-        'assessment' => 1, // One assessment at a time
-        'virtual' => 2 // Max 2 virtual tours at same time
-    ];
+    private function maxPerSlot(string $type): int
+    {
+        return (int) (config("booking.max_bookings_per_slot.{$type}") ?? 1);
+    }
+
+    /**
+     * "Today" and "now" in the home's own timezone (the app itself runs in UTC).
+     */
+    public function now(): Carbon
+    {
+        return Carbon::now(config('booking.timezone', 'America/Los_Angeles'));
+    }
+
+    public function today(): Carbon
+    {
+        return $this->now()->startOfDay();
+    }
 
     /**
      * Get available dates for the next N days
@@ -33,7 +42,7 @@ class BookingService
     public function getAvailableDates(int $days = 30): array
     {
         $dates = [];
-        $today = Carbon::today();
+        $today = $this->today();
 
         for ($i = 0; $i < $days; $i++) {
             $date = $today->copy()->addDays($i);
@@ -43,7 +52,6 @@ class BookingService
                 continue;
             }
 
-            // Check if there are any available slots for this date
             $availableSlots = $this->getAvailableTimeSlots($date);
 
             if (!empty($availableSlots)) {
@@ -64,9 +72,10 @@ class BookingService
      */
     public function getAvailableTimeSlots(Carbon $date, ?string $type = null): array
     {
-        $cacheKey = "available_slots_{$date->format('Y-m-d')}_{$type}";
+        $cacheKey = $this->cacheKey($date, $type);
 
-        return Cache::remember($cacheKey, 300, function () use ($date, $type) {
+        // Short TTL: slots are also invalidated whenever a booking is made.
+        return Cache::remember($cacheKey, 60, function () use ($date, $type) {
             $availableSlots = [];
 
             // Skip Sundays
@@ -74,11 +83,14 @@ class BookingService
                 return $availableSlots;
             }
 
-            // Get all booking types or specific type
-            $types = $type ? [$type] : ['tour', 'assessment', 'virtual'];
+            $types = $type ? [$type] : self::BOOKING_TYPES;
 
             foreach ($types as $bookingType) {
-                foreach ($this->timeSlots[$bookingType] as $slot) {
+                foreach ($this->timeSlots()[$bookingType] ?? [] as $slot) {
+                    if ($this->isSlotInThePast($date, $slot)) {
+                        continue;
+                    }
+
                     if ($this->isTimeSlotAvailable($date, $slot, $bookingType)) {
                         $availableSlots[] = [
                             'time' => $slot,
@@ -90,37 +102,57 @@ class BookingService
                 }
             }
 
-            // Sort by time
-            usort($availableSlots, function ($a, $b) {
-                return strtotime($a['time']) <=> strtotime($b['time']);
-            });
+            usort($availableSlots, fn ($a, $b) => strtotime($a['time']) <=> strtotime($b['time']));
 
             return $availableSlots;
         });
     }
 
     /**
-     * Check if a specific time slot is available
+     * Check if a specific time slot can still be booked.
+     *
+     * Pass $lock = true inside a DB transaction to serialise concurrent bookings
+     * for the same slot (prevents double booking).
      */
-    public function checkTimeSlotAvailability(Carbon $date, string $time, string $type): bool
+    public function checkTimeSlotAvailability(Carbon $date, string $time, string $type, bool $lock = false): bool
     {
+        if (!in_array($type, self::BOOKING_TYPES, true)) {
+            return false;
+        }
+
         // Validate time format
         if (!preg_match('/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/', $time)) {
             return false;
         }
 
-        // Check if time is within working hours
-        if (!$this->isWithinWorkingHours($time, $type)) {
+        if ($date->dayOfWeek === Carbon::SUNDAY) {
             return false;
         }
 
-        // Check if slot is in the predefined slots for this type
-        if (!in_array($time, $this->timeSlots[$type])) {
+        // Must be one of the predefined slots for this type
+        if (!in_array($time, $this->timeSlots()[$type] ?? [], true)) {
             return false;
         }
 
-        // Check availability
-        return $this->isTimeSlotAvailable($date, $time, $type);
+        if (!$this->isWithinWorkingHours($time)) {
+            return false;
+        }
+
+        if ($this->isSlotInThePast($date, $time)) {
+            return false;
+        }
+
+        return $this->isTimeSlotAvailable($date, $time, $type, $lock);
+    }
+
+    /**
+     * Forget cached availability for a date (call after creating/cancelling/moving a booking).
+     */
+    public function forgetAvailabilityCache(Carbon $date): void
+    {
+        foreach ([null, ...self::BOOKING_TYPES] as $type) {
+            Cache::forget($this->cacheKey($date, $type));
+        }
     }
 
     /**
@@ -129,7 +161,7 @@ class BookingService
     public function getUnavailableTimeSlots(): array
     {
         $unavailable = [];
-        $today = Carbon::today();
+        $today = $this->today();
         $tomorrow = $today->copy()->addDay();
 
         foreach ([$today, $tomorrow] as $date) {
@@ -137,8 +169,8 @@ class BookingService
                 continue;
             }
 
-            foreach (['tour', 'assessment', 'virtual'] as $type) {
-                foreach ($this->timeSlots[$type] as $slot) {
+            foreach (self::BOOKING_TYPES as $type) {
+                foreach ($this->timeSlots()[$type] as $slot) {
                     if (!$this->isTimeSlotAvailable($date, $slot, $type)) {
                         $unavailable[] = [
                             'date' => $date->format('Y-m-d'),
@@ -153,49 +185,60 @@ class BookingService
         return $unavailable;
     }
 
-    /**
-     * Check if time slot is within working hours
-     */
-    private function isWithinWorkingHours(string $time, string $type): bool
+    private function cacheKey(Carbon $date, ?string $type): string
     {
+        return "available_slots_{$date->format('Y-m-d')}_{$type}";
+    }
+
+    /**
+     * Check if time slot is within working hours (and not during lunch)
+     */
+    private function isWithinWorkingHours(string $time): bool
+    {
+        $hours = config('booking.working_hours');
         $timeValue = strtotime($time);
-        $startTime = strtotime($this->workingHours['start']);
-        $endTime = strtotime($this->workingHours['end']);
-        $lunchStart = strtotime($this->workingHours['lunch_start']);
-        $lunchEnd = strtotime($this->workingHours['lunch_end']);
 
-        // Check if within working hours
-        if ($timeValue < $startTime || $timeValue >= $endTime) {
+        if ($timeValue < strtotime($hours['start']) || $timeValue >= strtotime($hours['end'])) {
             return false;
         }
 
-        // Check if during lunch break
-        if ($timeValue >= $lunchStart && $timeValue < $lunchEnd) {
+        if ($timeValue >= strtotime($hours['lunch_start']) && $timeValue < strtotime($hours['lunch_end'])) {
             return false;
-        }
-
-        // Virtual tours have extended hours
-        if ($type === 'virtual' && $timeValue >= strtotime('17:00') && $timeValue < strtotime('19:00')) {
-            return true;
         }
 
         return true;
     }
 
     /**
-     * Check if a specific time slot is available
+     * True when the slot starts before now + the minimum notice period.
      */
-    private function isTimeSlotAvailable(Carbon $date, string $time, string $type): bool
+    private function isSlotInThePast(Carbon $date, string $time): bool
     {
-        // Get existing bookings for this time slot
-        $existingBookings = Booking::whereDate('appointment_date', $date)
+        $tz = config('booking.timezone', 'America/Los_Angeles');
+        $slotStart = Carbon::parse($date->format('Y-m-d') . ' ' . $time, $tz);
+        $cutoff = $this->now()->addHours((int) config('booking.limits.min_hours_advance', 2));
+
+        return $slotStart->lt($cutoff);
+    }
+
+    /**
+     * Check capacity for a slot
+     */
+    private function isTimeSlotAvailable(Carbon $date, string $time, string $type, bool $lock = false): bool
+    {
+        $query = Booking::whereDate('appointment_date', $date->format('Y-m-d'))
             ->where('appointment_time', $time)
             ->where('type', $type)
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->count();
+            ->whereIn('status', ['pending', 'confirmed']);
 
-        // Check against max bookings per slot
-        return $existingBookings < $this->maxBookingsPerSlot[$type];
+        if ($lock) {
+            $query->lockForUpdate();
+            $existingBookings = $query->get(['id'])->count();
+        } else {
+            $existingBookings = $query->count();
+        }
+
+        return $existingBookings < $this->maxPerSlot($type);
     }
 
     /**
@@ -203,13 +246,7 @@ class BookingService
      */
     private function getDuration(string $type): int
     {
-        $durations = [
-            'tour' => 60,
-            'assessment' => 90,
-            'virtual' => 45
-        ];
-
-        return $durations[$type] ?? 60;
+        return (int) (config("booking.durations.{$type}") ?? 60);
     }
 
     /**
@@ -217,8 +254,7 @@ class BookingService
      */
     public function isDateFullyBooked(Carbon $date): bool
     {
-        $availableSlots = $this->getAvailableTimeSlots($date);
-        return empty($availableSlots);
+        return empty($this->getAvailableTimeSlots($date));
     }
 
     /**
@@ -226,7 +262,7 @@ class BookingService
      */
     public function getBookingStats(): array
     {
-        $today = Carbon::today();
+        $today = $this->today();
         $tomorrow = $today->copy()->addDay();
 
         return [

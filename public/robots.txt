@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Disallow all admin and master/engineer routes
+# Admin, account and internal routes
 Disallow: /admin/
 Disallow: /Admin/
 Disallow: /analysis
@@ -10,33 +10,80 @@ Disallow: /dashboard
 Disallow: /profile
 Disallow: /requests
 
-# Disallow admin resource license routes (except public /licenses GET)
+# Admin-only license routes (public /licenses stays crawlable)
 Disallow: /licenses/*/edit
 Disallow: /licenses/create
 Disallow: /licenses/update-order
 
-# Disallow admin-only endpoints
+# Admin-only endpoints
 Disallow: /*/edit
 Disallow: /*/create
 
-# Disallow URLs with query parameters
+# Private booking URLs: signed confirmation pages contain personal details; the others are form endpoints
+Disallow: /booking/confirm/
+Disallow: /booking/submit
+Disallow: /booking/check-availability
+
+# Parameterised URLs (canonical tags point to the clean URL)
 Disallow: /*?*
 
-# Disallow authentication routes
+# Authentication routes
 Disallow: /auth/
 
-# Public routes to allow
-Allow: /
+# Public pages
+Allow: /$
 Allow: /all-services
 Allow: /all-about
-Allow: /service-area
 Allow: /contact
 Allow: /facility
 Allow: /careteam
 Allow: /gallery
-Allow: /booking
-Allow: /licenses
+Allow: /booking$
+Allow: /licenses$
 Allow: /sitemap.xml
+Allow: /llms.txt
 
-# Sitemap location
+# AI search and assistant crawlers: welcome to read the public pages so families can find us
+User-agent: GPTBot
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /booking/confirm/
+
+# Machine-readable summary of the business for AI assistants
+# https://amazingpalace.com/llms.txt
 Sitemap: https://amazingpalace.com/sitemap.xml
