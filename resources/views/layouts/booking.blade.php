@@ -4,7 +4,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book a Tour | Amazing Palace Adult Family Home - Seattle</title>
+    <title>{{ $title }}</title>
+    <meta name="description" content="{{ $description }}">
+    <meta name="robots" content="{{ $robots }}">
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta name="author" content="{{ config('facility.name') }}">
+    <meta name="theme-color" content="#0a2463">
+
+    {{-- Open Graph / Twitter --}}
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
+    <meta property="og:site_name" content="{{ config('facility.name') }}">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ asset('images/twitter-card.jpg') }}">
+
+    {{-- Icons --}}
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo0.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/logo0.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+
+    @if ($schema)
+        @include('partials.schema-booking')
+    @endif
+
+    {{-- Warm up the third-party hosts this page depends on --}}
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -211,9 +243,9 @@
             }
         }
     </style>
+    @livewireStyles
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-@livewireStyles
-@vite(['resources/css/app.css', 'resources/js/app.js'])
 
 <body class="montserrat text-gray-800">
     <div class="min-h-screen bg-gray-100">
@@ -239,13 +271,13 @@
                         </div>
                     </div>
                     <p class="text-gray-400 mt-4 max-w-md">
-                        Seattle's premier adult family home. Schedule your tour today to experience exceptional senior
+                        Auburn, WA's premier adult family home. Schedule your tour today to experience exceptional senior
                         care.
                     </p>
                 </div>
 
                 <div class="text-center md:text-right">
-                    <p class="text-gray-400 mb-4">&copy; 2023 Amazing Palace Adult Family Home. All rights reserved.</p>
+                    <p class="text-gray-400 mb-4">&copy; {{ date('Y') }} Amazing Palace Adult Family Home. All rights reserved.</p>
                     <div class="flex space-x-4 justify-center md:justify-end">
                         <a href="#"
                             class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-gold transition">
@@ -274,17 +306,14 @@
     <script>
         // Initialize with data from Laravel
         window.bookingData = {
-            availableDates: @json($availableDates ?? []),
-            unavailableSlots: @json($unavailableSlots ?? []),
-            bookingTypes: @json($bookingTypes ?? []),
-            relationships: @json($relationships ?? []),
+            bookingTypes: @json(config('booking.type_labels')),
+            relationships: @json(config('booking.relationship_labels')),
             csrfToken: '{{ csrf_token() }}',
             checkAvailabilityUrl: '{{ route("booking.checkAvailability") }}',
             submitUrl: '{{ route("booking.submit") }}'
         };
 
     </script>
-    <script src="js/booking.js" defer></script>
 
 </body>
 

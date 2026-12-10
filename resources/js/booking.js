@@ -3,6 +3,8 @@ class BookingWizard {
         this.config = config || {};
         this.currentStep = 1;
         this.currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        this.slotRequestId = 0;
+        this.isSubmitting = false;
         this.bookingData = {
             type: null,
             date: null,
@@ -18,6 +20,27 @@ class BookingWizard {
         this.updateStepIndicators();
         this.renderCalendar();
         this.syncBookingTypeSelectionUI();
+        this.makeChoicesKeyboardAccessible();
+    }
+
+    // The option cards and time slots are plain <div>s; make them reachable and operable by keyboard.
+    makeChoicesKeyboardAccessible() {
+        document.querySelectorAll('.booking-option, .time-slot').forEach(el => {
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    el.click();
+                }
+            });
+        });
+    }
+
+    // Local YYYY-MM-DD (toISOString() shifts the day for anyone east of UTC)
+    toDateKey(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
     }
 
     setupStepNavigation() {
@@ -124,10 +147,24 @@ class BookingWizard {
         if (summaryType) {
             summaryType.textContent = label || '-';
         }
+
+        // One less click: move on to date & time once a type is chosen (Next stays available).
+        if (bookingType && this.currentStep === 1) {
+            clearTimeout(this.autoAdvanceTimer);
+            this.autoAdvanceTimer = setTimeout(() => {
+                if (this.currentStep === 1 && this.bookingData.type === bookingType) {
+                    this.goToStep(2);
+                }
+            }, 300);
+        }
     }
 
     async goToStep(step) {
         if (step > this.currentStep && !this.validateCurrentStep()) {
+            // Tell the visitor what is missing instead of silently doing nothing.
+            if (this.currentStep === 3) {
+                document.getElementById('contact-form')?.reportValidity();
+            }
             return;
         }
 
@@ -146,12 +183,24 @@ class BookingWizard {
 
         if (step === 2) {
             this.renderCalendar();
-            this.updateTimeSlots(this.getFallbackTimeSlots());
+            if (this.bookingData.date) {
+                // Type may have changed since the date was picked: refresh what is offered.
+                this.fetchAvailableTimeSlots(this.bookingData.date);
+            } else {
+                this.updateTimeSlots(this.getFallbackTimeSlots());
+            }
         } else if (step === 3) {
             this.populateContactForm();
             this.updateAppointmentSummary();
         } else if (step === 4) {
             this.updateReview();
+        }
+
+        // Keep the new step in view (matters on phones where the step indicator scrolls away)
+        const indicator = document.querySelector('.step-indicator');
+        if (indicator && typeof indicator.scrollIntoView === 'function') {
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            indicator.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         }
     }
 
@@ -240,7 +289,7 @@ class BookingWizard {
         for (let day = 1; day <= lastDay.getDate(); day++) {
             const date = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth(), day);
             const button = document.createElement('button');
-            const dateKey = date.toISOString().split('T')[0];
+            const dateKey = this.toDateKey(date);
             button.type = 'button';
             button.textContent = day;
             button.className = 'calendar-day';
@@ -282,6 +331,11 @@ class BookingWizard {
         this.bookingData.date = date;
         this.bookingData.time = null;
 
+        const timeInputReset = document.getElementById('appointment-time-input');
+        if (timeInputReset) {
+            timeInputReset.value = '';
+        }
+
         const dateInput = document.getElementById('appointment-date-input');
         if (dateInput) {
             dateInput.value = date;
@@ -311,10 +365,13 @@ class BookingWizard {
     }
 
     getFallbackTimeSlots() {
-        return ['9:00', '9:30', '10:00', '10:30', '11:00', '11:30', '1:00', '1:30', '2:30', '3:00', '3:30', '4:00'];
+        return Array.from(document.querySelectorAll('.time-slot')).map(slot => slot.dataset.time);
     }
 
     normalizeTime(timeValue) {
+        if (timeValue && typeof timeValue === 'object') {
+            timeValue = timeValue.time;
+        }
         if (!timeValue) return null;
 
         const clean = String(timeValue).trim().toLowerCase();
@@ -340,6 +397,7 @@ class BookingWizard {
 
     async fetchAvailableTimeSlots(date) {
         let availableSlots = this.getFallbackTimeSlots();
+        const requestId = ++this.slotRequestId;
 
         try {
             if (this.config.checkAvailabilityUrl) {
@@ -347,6 +405,7 @@ class BookingWizard {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': this.config.csrfToken || ''
                     },
                     body: JSON.stringify({
@@ -356,7 +415,8 @@ class BookingWizard {
                 });
 
                 const data = await response.json();
-                if (data.success && Array.isArray(data.available_slots) && data.available_slots.length) {
+                // An empty list is a real answer (fully booked); only fall back when the request failed.
+                if (data.success && Array.isArray(data.available_slots)) {
                     availableSlots = data.available_slots;
                 }
             }
@@ -364,22 +424,34 @@ class BookingWizard {
             console.error('Failed to fetch time slots:', error);
         }
 
+        // Ignore out-of-date responses when the visitor clicks through dates quickly.
+        if (requestId !== this.slotRequestId) {
+            return;
+        }
+
         this.updateTimeSlots(availableSlots);
     }
 
     updateTimeSlots(availableSlots = []) {
         const validTimes = new Set((availableSlots || []).map(slot => this.normalizeTime(slot)));
+        const selected = this.bookingData.time ? this.normalizeTime(this.bookingData.time) : null;
+
+        // If the chosen time is no longer offered (other date/type or just booked), clear it.
+        if (selected && !validTimes.has(selected)) {
+            this.bookingData.time = null;
+            const timeInput = document.getElementById('appointment-time-input');
+            if (timeInput) timeInput.value = '';
+            this.updateAppointmentSummary();
+        }
 
         document.querySelectorAll('.time-slot').forEach(slot => {
             const value = this.normalizeTime(slot.dataset.time || slot.textContent);
-            const allowed = validTimes.size ? validTimes.has(value) : true;
-            const isUnavailable = slot.classList.contains('unavailable');
-            const shouldBeUnavailable = !allowed || isUnavailable;
+            const isUnavailable = !validTimes.has(value);
 
-            slot.classList.toggle('unavailable', shouldBeUnavailable);
-            slot.classList.toggle('selected', this.bookingData.time && this.normalizeTime(this.bookingData.time) === value);
-            slot.setAttribute('aria-disabled', String(shouldBeUnavailable));
-            slot.title = shouldBeUnavailable ? 'Unavailable' : 'Available';
+            slot.classList.toggle('unavailable', isUnavailable);
+            slot.classList.toggle('selected', !isUnavailable && !!this.bookingData.time && this.normalizeTime(this.bookingData.time) === value);
+            slot.setAttribute('aria-disabled', String(isUnavailable));
+            slot.title = isUnavailable ? 'Unavailable' : 'Available';
         });
 
         const nextStep2 = document.getElementById('next-step-2');
@@ -457,11 +529,20 @@ class BookingWizard {
 
         if (reviewEmail) reviewEmail.textContent = this.bookingData.contact.email || document.getElementById('email')?.value || '-';
         if (reviewPhone) reviewPhone.textContent = this.bookingData.contact.phone || document.getElementById('phone')?.value || '-';
-        if (reviewRelationship) reviewRelationship.textContent = this.bookingData.contact.relationship || document.getElementById('relationship')?.value || '-';
+        if (reviewRelationship) {
+            const relationshipSelect = document.getElementById('relationship');
+            const relationshipLabel = relationshipSelect && relationshipSelect.value
+                ? relationshipSelect.options[relationshipSelect.selectedIndex].text
+                : '';
+            reviewRelationship.textContent = relationshipLabel || '-';
+        }
         if (reviewAttendees) reviewAttendees.textContent = this.bookingData.contact.attendees || document.getElementById('attendees')?.value || '-';
         if (reviewRequests) {
             const specialRequests = this.bookingData.contact.special_requests || document.getElementById('special-requests')?.value || '';
-            reviewRequests.innerHTML = specialRequests ? `<p class="text-gray-700">${specialRequests}</p>` : '<p class="text-gray-700">No special requests provided.</p>';
+            const requestsText = document.createElement('p');
+            requestsText.className = 'text-gray-700';
+            requestsText.textContent = specialRequests || 'No special requests provided.';
+            reviewRequests.replaceChildren(requestsText);
         }
     }
 
@@ -483,7 +564,15 @@ class BookingWizard {
     setupEventListeners() {
         const form = document.getElementById('contact-form');
         if (form) {
-            form.addEventListener('submit', (e) => this.handleFormSubmit(e));
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Pressing Enter in a field should move to the review step, not skip it.
+                if (this.currentStep < 4) {
+                    this.goToStep(this.currentStep + 1);
+                    return;
+                }
+                this.handleFormSubmit(e);
+            });
 
             form.querySelectorAll('input, select, textarea').forEach(input => {
                 input.addEventListener('change', (e) => {
@@ -516,8 +605,22 @@ class BookingWizard {
         });
     }
 
+    setSubmitting(isSubmitting) {
+        this.isSubmitting = isSubmitting;
+        const confirmButton = document.getElementById('confirm-booking');
+        if (confirmButton) {
+            confirmButton.disabled = isSubmitting;
+            confirmButton.setAttribute('aria-busy', String(isSubmitting));
+        }
+    }
+
     async handleFormSubmit(e) {
         e.preventDefault();
+
+        // Guard against double clicks / double events creating duplicate bookings
+        if (this.isSubmitting) {
+            return;
+        }
 
         const form = e.target;
         const formData = new FormData(form);
@@ -534,27 +637,79 @@ class BookingWizard {
             formData.set('appointment_time', this.bookingData.time || '');
         }
 
+        this.setSubmitting(true);
+
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
                 body: formData,
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': this.config.csrfToken || '',
                     'Accept': 'application/json'
                 }
             });
 
-            const data = await response.json();
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (parseError) {
+                data = {};
+            }
 
             if (data.success) {
+                // Keep the button disabled while the confirmation page loads
                 window.location.href = data.redirect_url;
-            } else {
-                this.displayFormErrors(data.errors || {});
+                return;
             }
+
+            this.setSubmitting(false);
+
+            if (response.status === 419) {
+                alert('Your session expired. The page will reload - please try again.');
+                window.location.reload();
+                return;
+            }
+
+            this.handleSubmitFailure(data);
         } catch (error) {
             console.error('Form submission failed:', error);
-            alert('An error occurred. Please try again.');
+            this.setSubmitting(false);
+            alert('We could not reach the server. Please check your connection and try again, or call us.');
         }
+    }
+
+    // Send the visitor back to the step that needs fixing instead of failing silently on the review step.
+    handleSubmitFailure(data) {
+        const errors = data.errors || {};
+        const fields = Object.keys(errors);
+        const slotFields = ['type', 'appointment_date', 'appointment_time'];
+
+        if (fields.some(field => slotFields.includes(field))) {
+            if (fields.includes('appointment_time') || fields.includes('appointment_date')) {
+                this.bookingData.time = null;
+                const timeInput = document.getElementById('appointment-time-input');
+                if (timeInput) timeInput.value = '';
+            }
+            this.goToStep(this.bookingData.type ? 2 : 1);
+            if (this.bookingData.date) {
+                this.fetchAvailableTimeSlots(this.bookingData.date);
+            }
+            alert(data.message || (errors[fields[0]] && errors[fields[0]][0]) || 'Please choose another time.');
+            return;
+        }
+
+        if (fields.length) {
+            this.goToStep(3);
+            this.displayFormErrors(errors);
+            const first = document.querySelector('.error-message');
+            if (first && typeof first.scrollIntoView === 'function') {
+                first.scrollIntoView({ block: 'center' });
+            }
+            return;
+        }
+
+        alert(data.message || 'An error occurred. Please try again or call us.');
     }
 
     displayFormErrors(errors) {
@@ -574,5 +729,8 @@ class BookingWizard {
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.bookingWizard || !document.getElementById('contact-form')) {
+        return;
+    }
     window.bookingWizard = new BookingWizard(window.bookingData || {});
 });

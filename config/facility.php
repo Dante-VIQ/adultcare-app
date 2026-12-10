@@ -11,4 +11,11 @@ return [
     'phone' => env('FACILITY_PHONE', '(206) 488-9285'),
     'phone_tel' => env('FACILITY_PHONE_TEL', '+12064889285'),
     'email' => env('FACILITY_EMAIL', 'amazingpalaceafh@gmail.com'),
+
+    // Structured address (used for schema.org markup and llms.txt)
+    'street' => env('FACILITY_STREET', '2638 26th Pl SE'),
+    'city' => env('FACILITY_CITY', 'Auburn'),
+    'region' => env('FACILITY_REGION', 'WA'),
+    'postal_code' => env('FACILITY_POSTAL_CODE', '98002'),
+    'country' => env('FACILITY_COUNTRY', 'US'),
 ];

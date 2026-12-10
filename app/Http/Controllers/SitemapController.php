@@ -3,73 +3,108 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Route;
 
 class SitemapController extends Controller
 {
+    /**
+     * Public, indexable pages: path => [priority, changefreq, view(s) whose edit date is the page's lastmod].
+     * Not listed on purpose: /service-area (page is currently empty), admin, auth and booking confirmations.
+     */
+    private const PAGES = [
+        '/' => ['1.0', 'weekly', ['welcome', 'home']],
+        '/booking' => ['0.9', 'monthly', ['booking', 'livewire/booking-form']],
+        '/all-services' => ['0.9', 'monthly', ['all-services']],
+        '/all-about' => ['0.8', 'monthly', ['all-about']],
+        '/facility' => ['0.8', 'monthly', ['facility']],
+        '/careteam' => ['0.7', 'monthly', ['careteam']],
+        '/gallery' => ['0.7', 'monthly', ['gallery']],
+        '/contact' => ['0.8', 'monthly', ['contact']],
+    ];
+
     public function index(): Response
     {
-        $sitemap = '<?xml version="1.0" encoding="UTF-8"?>';
-        $sitemap .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
-        // Add public routes
-        $publicUrls = [
-            [
-                'url' => url('/'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'weekly',
-                'priority' => '1.0'
-            ],
-
-            [
-                'url' => url('/all-about'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.9'
-            ],
-
-            [
-                'url' => url('/contact'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.8'
-            ],
-            [
-                'url' => url('/facility'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.8'
-            ],
-            [
-                'url' => url('/careteam'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.8'
-            ],
-            [
-                'url' => url('/gallery'),
-                'lastmod' => now()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.8'
-            ],
-
-
-        ];
-
-        foreach ($publicUrls as $url) {
-            $sitemap .= '
-            <url>
-                <loc>' . htmlspecialchars($url['url']) . '</loc>
-                <lastmod>' . $url['lastmod'] . '</lastmod>
-                <changefreq>' . $url['changefreq'] . '</changefreq>
-                <priority>' . $url['priority'] . '</priority>
-            </url>';
+        foreach (self::PAGES as $path => [$priority, $changefreq, $views]) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . htmlspecialchars(url($path), ENT_XML1) . "</loc>\n";
+            $xml .= '    <lastmod>' . $this->lastModified($views) . "</lastmod>\n";
+            $xml .= "    <changefreq>{$changefreq}</changefreq>\n";
+            $xml .= "    <priority>{$priority}</priority>\n";
+            $xml .= "  </url>\n";
         }
 
-        $sitemap .= '</urlset>';
+        $xml .= '</urlset>' . "\n";
 
-        return response($sitemap, 200, [
-            'Content-Type' => 'application/xml'
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=3600',
         ]);
+    }
+
+    /**
+     * Plain-text summary of the business for AI assistants and answer engines (https://llmstxt.org).
+     * Built from config so it never drifts from the website.
+     */
+    public function llms(): Response
+    {
+        $f = config('facility');
+        $labels = config('booking.type_labels');
+        $hours = config('booking.working_hours');
+
+        $lines = [
+            "# {$f['name']}",
+            '',
+            "> {$f['name']} is a home-styled adult family home in {$f['city']}, {$f['region']} providing personalized care, comfort and supervision for seniors. Families can book a free tour, care assessment or virtual tour online.",
+            '',
+            '## Contact',
+            "- Address: {$f['address_line']}",
+            "- Phone: {$f['phone']}",
+            "- Email: {$f['email']}",
+            '- Book online: ' . url('/booking'),
+            '',
+            '## Visits you can book (free)',
+        ];
+
+        foreach ($labels as $label) {
+            $lines[] = "- {$label}";
+        }
+
+        $lines[] = "- Appointment hours: Monday to Saturday, {$this->hour($hours['start'])} to {$this->hour($hours['end'])} Pacific Time";
+        $lines[] = '';
+        $lines[] = '## Key pages';
+        $lines[] = '- [Home](' . url('/') . '): Overview of the home and its approach to care';
+        $lines[] = '- [Care services](' . url('/all-services') . '): Memory care, assisted living, respite, rehabilitation and hospice support; pricing and payment options';
+        $lines[] = '- [Book a tour](' . url('/booking') . '): Online scheduling for tours, care assessments and virtual tours';
+        $lines[] = '- [Our facility](' . url('/facility') . '): The home, rooms and grounds';
+        $lines[] = '- [Care team](' . url('/careteam') . '): The people who provide care';
+        $lines[] = '- [About us](' . url('/all-about') . '): Mission and care philosophy';
+        $lines[] = '- [Gallery](' . url('/gallery') . '): Photos of the home';
+        $lines[] = '- [Contact](' . url('/contact') . '): Ways to reach us';
+
+        return response(implode("\n", $lines) . "\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    private function hour(string $time): string
+    {
+        return date('g:i A', strtotime($time));
+    }
+
+    private function lastModified(array $views): string
+    {
+        $latest = 0;
+
+        foreach ($views as $view) {
+            $file = resource_path("views/{$view}.blade.php");
+            if (is_file($file)) {
+                $latest = max($latest, filemtime($file));
+            }
+        }
+
+        return date('Y-m-d', $latest ?: time());
     }
 }
