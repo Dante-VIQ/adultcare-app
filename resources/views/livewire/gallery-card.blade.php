@@ -3,7 +3,7 @@
                                 @foreach ($Images as $image)
                                     <div class="swiper-slide">
                                         <div class="relative w-full h-full flex items-center justify-center">
-                                            <img src="{{ asset($image->image) }}" alt="Hero Image"
+                                            <img loading="lazy" decoding="async" src="{{ asset($image->image) }}" alt="Hero Image"
                                                 class="w-full h-64 sm:h-80 md:h-96 lg:h-[500px] object-cover rounded-2xl shadow-2xl max-w-full">
                                         </div>
                                     </div>

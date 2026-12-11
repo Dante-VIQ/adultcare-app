@@ -5,22 +5,8 @@
     <title>Amazing Palace | QR Code</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Tailwind CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#3a0ca3',
-                        secondary: '#7209b7',
-                        soft: '#f4f2ff',
-                    }
-                }
-            }
-        }
-    </script>
+        
+    @vite(['resources/css/qr.css'])
 </head>
 <body class="min-h-screen bg-soft flex items-center justify-center px-4">
 

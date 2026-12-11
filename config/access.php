@@ -13,4 +13,7 @@ return [
     'engineer_email' => env('ENGINEER_EMAIL'),
     'master_emails' => $list(env('MASTER_EMAILS', '')),
     'default_role' => env('DEFAULT_ROLE', 'user'),
+
+    // Public self-registration is closed by default; set REGISTRATION_ENABLED=true to open it.
+    'registration_enabled' => (bool) env('REGISTRATION_ENABLED', false),
 ];

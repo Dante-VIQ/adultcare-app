@@ -52,25 +52,6 @@
     <link rel="mask-icon" href="{{ asset('safari-pinned-tab.svg') }}" color="#0a2463">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'gold': '#d4af37',
-                        'royal-blue': '#00308F',
-                        'navy': '#0a2463',
-                        'cream': '#f5f2e9',
-                    },
-                    fontFamily: {
-                        'cormorant': ['Cormorant Garamond', 'serif'],
-                        'montserrat': ['Montserrat', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -245,7 +226,7 @@
     </style>
     <!-- Scripts -->
     @livewireStyles
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/classic.css', 'resources/js/app.js'])
 </head>
 
 <body class="font-serif">

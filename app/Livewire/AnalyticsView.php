@@ -13,6 +13,8 @@ use Livewire\Attributes\Computed;
 #[Layout('layouts.admin')]
 class AnalyticsView extends Component
 {
+    use \App\Livewire\Concerns\AuthorizesAdmin;
+
     // Remove conflicting public properties
     // public $services, $abouts, $requests; // Remove these
 

@@ -8,7 +8,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
- use WithPagination;
+ use WithPagination, \App\Livewire\Concerns\AuthorizesAdmin;
 
     public $search = '';
 

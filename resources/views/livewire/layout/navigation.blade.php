@@ -88,10 +88,12 @@ new class extends Component {
                 @guest
                     <div class="flex items-center space-x-4">
                         <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-700 hover:text-gold">Login</a>
-                        <a href="{{ route('register') }}"
+                        @if (config('access.registration_enabled'))
+<a href="{{ route('register') }}"
                             class="bg-navy text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-navy-dark transition hover:shadow-lg">
                             Register
                         </a>
+@endif
                     </div>
                 @endguest
             </div>
@@ -162,10 +164,12 @@ new class extends Component {
                 <div class="pt-6 mt-6 border-t border-gray-200 space-y-3">
                     <a href="{{ route('login') }}" @click="mobileMenuOpen = false"
                         class="block py-3 px-4 text-base font-semibold text-gray-700 hover:text-gold hover:bg-gray-50 rounded-lg transition">Login</a>
-                    <a href="{{ route('register') }}" @click="mobileMenuOpen = false"
+                    @if (config('access.registration_enabled'))
+<a href="{{ route('register') }}" @click="mobileMenuOpen = false"
                         class="block bg-slate-800 text-white px-4 py-3 rounded-full text-base font-semibold text-center hover:bg-navy-dark transition hover:shadow-lg">
                         Register
                     </a>
+@endif
                 </div>
             @endguest
         </div>

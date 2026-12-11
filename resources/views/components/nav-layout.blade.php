@@ -83,8 +83,10 @@
                 @guest
                     <div class="hidden sm:flex sm:items-center sm:ms-6">
                         <a href="{{ route('login') }}" class="text-sm text-gray-700 outline-none px-3 py-2">Login</a>
-                        <a href="{{ route('register') }}"
+                        @if (config('access.registration_enabled'))
+<a href="{{ route('register') }}"
                             class="ml-4 text-sm text-gray-700 outline-none px-3 py-2">Register</a>
+@endif
                     </div>
                 @endguest
 
