@@ -8,19 +8,26 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     {{-- Title --}}
-    <title>@yield('title', 'Amazing Palace Adult Family Home | Home-Styled Care in Auburn, WA')</title>
+    @php
+        // Pages either use @section('title'...) (via @extends) or pass title/description to <x-app-layout>.
+        $pageTitle = trim($__env->yieldContent('title')) ?: ($title ?? 'Amazing Palace Adult Family Home | Home-Styled Care in Auburn, WA');
+        $pageDescription = trim(preg_replace('/\s+/', ' ', $__env->yieldContent('description'))) ?: ($description ?? 'Amazing Palace Adult Family Home provides exceptional Home-Styled care in Auburn, WA.');
+        $pageCanonical = $canonical ?? url()->current();
+    @endphp
+    <title>{{ $pageTitle }}</title>
 
     {{-- Primary Meta Tags --}}
-    <meta name="description" content="@yield('description', 'Amazing Palace Adult Family Home provides exceptional Home-Styled care in Auburn, WA.')">
+    <meta name="description" content="{{ $pageDescription }}">
     <meta name="keywords" content="@yield('keywords', 'adult family home Auburn,  assisted living Auburn, Home-Styled living, dementia care, respite care, geriatric care, Alzheimer\'s care, senior housing Auburn')">
     <meta name="author" content="Amazing Palace Adult Family Home">
-    <meta name="robots" content="@yield('robots', 'index, follow')">
+    <meta name="robots" content="{{ trim($__env->yieldContent('robots')) ?: ($robots ?? 'index, follow') }}">
+    <link rel="canonical" href="{{ $pageCanonical }}">
 
     {{-- Open Graph / Facebook --}}
     <meta property="og:type" content="@yield('og:type', 'website')">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('og:title', 'Amazing Palace Adult Family Home | Home-Styled Care in Auburn, WA')">
-    <meta property="og:description" content="@yield('og:description', 'Premium adult family home offering exceptional senior care services in Auburn, Washington. Specialized memory care, assisted living, and respite services.')">
+    <meta property="og:url" content="{{ $pageCanonical }}">
+    <meta property="og:title" content="@yield('og:title', $pageTitle)">
+    <meta property="og:description" content="@yield('og:description', $pageDescription)">
     <meta property="og:image" content="@yield('og:image', asset('images/og-image.jpg'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -32,8 +39,8 @@
     <meta name="twitter:card" content="@yield('twitter:card', 'summary_large_image')">
     <meta name="twitter:site" content="@yield('twitter:site', '@AmazingPalaceAFH')">
     <meta name="twitter:creator" content="@AmazingPalaceAFH">
-    <meta name="twitter:title" content="@yield('twitter:title', 'Amazing Palace Adult Family Home | Auburn, WA')">
-    <meta name="twitter:description" content="@yield('twitter:description', 'Luxury senior care with compassion and expertise in Auburn, WA. Specialized memory care and assisted living services.')">
+    <meta name="twitter:title" content="@yield('twitter:title', $pageTitle)">
+    <meta name="twitter:description" content="@yield('twitter:description', $pageDescription)">
     <meta name="twitter:image" content="@yield('twitter:image', asset('images/twitter-card.jpg'))">
     <meta name="twitter:image:alt" content="Amazing Palace facility exterior and caring staff">
 
@@ -49,10 +56,7 @@
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="mask-icon" href="{{ asset('safari-pinned-tab.svg') }}" color="#0a2463">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    @push('head')
-        <link rel="canonical" href="{{ url('/') }}">
-    @endpush
-
+    @stack('head')
     @stack('schema')
 <script src="https://analytics.ahrefs.com/analytics.js" data-key="YFX8ec3HEiPJXmU1uM5BDg" async></script>
 

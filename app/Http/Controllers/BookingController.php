@@ -34,23 +34,11 @@ class BookingController extends Controller
      */
 public function showForm()
 {
+    // Availability is fetched per-date by the wizard (checkAvailability), so the page
+    // itself no longer runs ~500 slot queries on every load.
     return view('booking', [
-        'availableDates' => $this->bookingService->getAvailableDates(30),
-        'unavailableSlots' => $this->bookingService->getUnavailableTimeSlots(),
-        'bookingTypes' => [
-            'tour' => 'Facility Tour (60 min)',
-            'assessment' => 'Care Assessment (90 min)',
-            'virtual' => 'Virtual Tour (45 min)'
-        ],
-        'relationships' => [
-            'spouse' => 'Spouse/Partner',
-            'child' => 'Child',
-            'sibling' => 'Sibling',
-            'other-relative' => 'Other Relative',
-            'friend' => 'Friend',
-            'self' => 'Self (Potential Resident)',
-            'professional' => 'Professional (Social Worker, Doctor, etc.)'
-        ]
+        'bookingTypes' => config('booking.type_labels'),
+        'relationships' => config('booking.relationship_labels'),
     ]);
 }
 
@@ -85,67 +73,71 @@ public function showForm()
      */
     public function submitBooking(BookingRequest $request)
     {
-        DB::beginTransaction();
+        $date = Carbon::parse($request->appointment_date);
 
         try {
-            // Check availability
-            $date = Carbon::parse($request->appointment_date);
-            $isAvailable = $this->bookingService->checkTimeSlotAvailability(
-                $date,
-                $request->appointment_time,
-                $request->type
-            );
+            $result = DB::transaction(function () use ($request, $date) {
+                // Re-check availability under a lock so two visitors cannot take the same slot
+                $isAvailable = $this->bookingService->checkTimeSlotAvailability(
+                    $date,
+                    $request->appointment_time,
+                    $request->type,
+                    true
+                );
 
-            if (!$isAvailable) {
+                if (!$isAvailable) {
+                    return [
+                        'error' => 'The selected time slot is no longer available. Please choose another time.',
+                        'errors' => ['appointment_time' => ['This time slot is no longer available.']],
+                    ];
+                }
+
+                // Check for duplicate booking (same email, same day)
+                $existingBooking = Booking::where('email', $request->email)
+                    ->whereDate('appointment_date', $date)
+                    ->where('status', '!=', 'cancelled')
+                    ->exists();
+
+                if ($existingBooking) {
+                    return [
+                        'error' => 'You already have a booking for this date. Please choose a different date or contact us.',
+                        'errors' => ['appointment_date' => ['You already have a booking for this date.']],
+                    ];
+                }
+
+                return ['booking' => Booking::create([
+                    'type' => $request->type,
+                    'appointment_date' => $date,
+                    'appointment_time' => $request->appointment_time,
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'relationship' => $request->relationship,
+                    'resident_name' => $request->resident_name,
+                    'attendees' => $request->attendees,
+                    'special_requests' => $request->special_requests,
+                    'status' => 'pending'
+                ])];
+            });
+
+            if (isset($result['error'])) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'The selected time slot is no longer available. Please choose another time.',
-                    'errors' => ['appointment_time' => ['This time slot is no longer available.']]
+                    'message' => $result['error'],
+                    'errors' => $result['errors'],
                 ], 422);
             }
 
-            // Check for duplicate booking (same email, same day)
-            $existingBooking = Booking::where('email', $request->email)
-                ->whereDate('appointment_date', $date)
-                ->where('status', '!=', 'cancelled')
-                ->first();
+            $booking = $result['booking'];
+            $this->bookingService->forgetAvailabilityCache($date);
 
-            if ($existingBooking) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You already have a booking for this date. Please choose a different date or contact us.',
-                    'errors' => ['appointment_date' => ['You already have a booking for this date.']]
-                ], 422);
-            }
-
-            // Create the booking
-            $booking = Booking::create([
-                'type' => $request->type,
-                'appointment_date' => $date,
-                'appointment_time' => $request->appointment_time,
-                'first_name' => $request->first_name,
-                'last_name' => $request->last_name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'relationship' => $request->relationship,
-                'resident_name' => $request->resident_name,
-                'attendees' => $request->attendees,
-                'special_requests' => $request->special_requests,
-                'status' => 'pending'
-            ]);
-
-            // Send confirmation emails
-            $this->emailService->sendBookingConfirmation($booking);
-            $this->emailService->sendAdminNotification($booking);
-
-            // Add to calendar (Google Calendar or similar)
-            // $calendarEvent = $this->calendarServiceInterface->createAppointmentEvent($booking);
-
-            // if ($calendarEvent) {
-            //     $booking->update(['calendar_event_id' => $calendarEvent['id']]);
-            // }
-
-            DB::commit();
+            // Send emails after the response has gone out so the visitor is not kept
+            // waiting on SMTP. Failures are logged inside EmailService.
+            defer(function () use ($booking) {
+                $this->emailService->sendBookingConfirmation($booking);
+                $this->emailService->sendAdminNotification($booking);
+            });
 
             return response()->json([
                 'success' => true,
@@ -155,8 +147,6 @@ public function showForm()
             ]);
 
         } catch (\Exception $e) {
-            DB::rollBack();
-
             Log::error('Booking submission failed: ' . $e->getMessage(), [
                 'exception' => $e,
                 // Deliberately NOT logging the request body: it holds names, phone numbers and
@@ -218,6 +208,8 @@ public function showForm()
             $this->emailService->sendCancellationNotification($booking, $request->reason);
 
             DB::commit();
+
+            $this->bookingService->forgetAvailabilityCache(Carbon::parse($booking->appointment_date));
 
             return response()->json([
                 'success' => true,
@@ -297,6 +289,9 @@ public function showForm()
             $this->emailService->sendRescheduleNotification($booking, $oldDate, $oldTime);
 
             DB::commit();
+
+            $this->bookingService->forgetAvailabilityCache($oldDate);
+            $this->bookingService->forgetAvailabilityCache($newDate);
 
             return response()->json([
                 'success' => true,

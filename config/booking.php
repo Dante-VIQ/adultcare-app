@@ -10,6 +10,26 @@ return [
     |
     */
 
+    // Timezone the home operates in. Used for "today", past-slot filtering and slot cut-offs.
+    'timezone' => env('BOOKING_TIMEZONE', 'America/Los_Angeles'),
+
+    // Labels shown in the booking wizard (single source of truth for page, controller and JS)
+    'type_labels' => [
+        'tour' => 'Facility Tour (60 min)',
+        'assessment' => 'Care Assessment (90 min)',
+        'virtual' => 'Virtual Tour (45 min)',
+    ],
+
+    'relationship_labels' => [
+        'spouse' => 'Spouse/Partner',
+        'child' => 'Child',
+        'sibling' => 'Sibling',
+        'other-relative' => 'Other Relative',
+        'friend' => 'Friend',
+        'self' => 'Self (Potential Resident)',
+        'professional' => 'Professional (Social Worker, Doctor, etc.)',
+    ],
+
     // Working hours
     'working_hours' => [
         'start' => '09:00',

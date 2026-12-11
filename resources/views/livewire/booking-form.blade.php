@@ -208,24 +208,24 @@
                         <div class="mb-10">
                             <h4 class="font-bold text-navy mb-4">Morning Session</h4>
                             <div class="grid grid-cols-3 gap-4 mb-6">
-                                <div class="time-slot" data-time="9:00">9:00 AM</div>
-                                <div class="time-slot" data-time="9:30">9:30 AM</div>
+                                <div class="time-slot" data-time="09:00">9:00 AM</div>
+                                <div class="time-slot" data-time="09:30">9:30 AM</div>
                                 <div class="time-slot" data-time="10:00">10:00 AM</div>
                                 <div class="time-slot" data-time="10:30">10:30 AM</div>
-                                <div class="time-slot unavailable" data-time="11:00">11:00 AM</div>
+                                <div class="time-slot" data-time="11:00">11:00 AM</div>
                                 <div class="time-slot" data-time="11:30">11:30 AM</div>
                             </div>
 
                             <h4 class="font-bold text-navy mb-4">Afternoon Session</h4>
                             <div class="grid grid-cols-3 gap-4">
-                                <div class="time-slot" data-time="1:00">1:00 PM</div>
-                                <div class="time-slot" data-time="1:30">1:30 PM</div>
-                                <div class="time-slot unavailable" data-time="2:00">2:00 PM</div>
-                                <div class="time-slot" data-time="2:30">2:30 PM</div>
-                                <div class="time-slot" data-time="3:00">3:00 PM</div>
-                                <div class="time-slot" data-time="3:30">3:30 PM</div>
-                                <div class="time-slot" data-time="4:00">4:00 PM</div>
-                                <div class="time-slot unavailable" data-time="4:30">4:30 PM</div>
+                                <div class="time-slot" data-time="13:00">1:00 PM</div>
+                                <div class="time-slot" data-time="13:30">1:30 PM</div>
+                                <div class="time-slot" data-time="14:00">2:00 PM</div>
+                                <div class="time-slot" data-time="14:30">2:30 PM</div>
+                                <div class="time-slot" data-time="15:00">3:00 PM</div>
+                                <div class="time-slot" data-time="15:30">3:30 PM</div>
+                                <div class="time-slot" data-time="16:00">4:00 PM</div>
+                                <div class="time-slot" data-time="16:30">4:30 PM</div>
                             </div>
                         </div>
 

@@ -63,9 +63,6 @@ Route::get('gallery', function () {
 })->name('gallery');
 
 // routes/web.php
-Route::get('/booking', function () {
-    return view('booking');
-})->name('booking');
 
 // Route::get('testimonials', Testimonials::class)->name('testimonials');
 Route::view('profile', 'profile')
@@ -106,6 +103,7 @@ Route::name('booking.')->prefix('booking')->group(function () {
 // Public routes
 
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index']);
+Route::get('/llms.txt', [App\Http\Controllers\SitemapController::class, 'llms']);
 
 Route::middleware(['auth', 'verified', 'role:master|engineer'])->group(function () {
     Route::get('/admin/employee-documents/{document}', [\App\Http\Controllers\Admin\EmployeeDocumentController::class, 'show'])->name('admin.employee-documents.show');
