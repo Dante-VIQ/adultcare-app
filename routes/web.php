@@ -2,7 +2,6 @@
 
 use App\Models\Image;
 use App\Models\Employee;
-use PHPUnit\Metadata\Test;
 use App\Livewire\AboutCard;
 use App\Livewire\Dashboard;
 use App\Models\Testimonial;
@@ -75,7 +74,8 @@ Route::view('profile', 'profile')
 // Route::get('/all-services', ServiceCard::class);
 // Route::get('/all-about', AboutCard::class);
 Route::view('/qr', 'qr.simple')->name('qr');
-Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+Route::post('/appointments', [AppointmentController::class, 'store'])->middleware('throttle:contact')->name('appointments.store');
+Route::post('/csp-report', \App\Http\Controllers\CspReportController::class)->middleware('throttle:csp-report')->name('csp.report');
 // Route::post('/appointments/show', [AppointmentController::class, 'show'])->name('appointments.store');
 // });
 
@@ -85,8 +85,8 @@ Route::post('/appointments', [AppointmentController::class, 'store'])->name('app
 // Route::get('/booking/confirmation', [BookingController::class, 'showConfirmation'])->name('booking.confirmation');
 Route::name('booking.')->prefix('booking')->group(function () {
     Route::get('/', [BookingController::class, 'showForm'])->name('index');
-    Route::post('/check-availability', [BookingController::class, 'checkAvailability'])->name('checkAvailability');
-    Route::post('/submit', [BookingController::class, 'submitBooking'])->name('submit');
+    Route::post('/check-availability', [BookingController::class, 'checkAvailability'])->middleware('throttle:booking-availability')->name('checkAvailability');
+    Route::post('/submit', [BookingController::class, 'submitBooking'])->middleware('throttle:booking-submit')->name('submit');
     Route::get('/confirm/{booking}', [BookingController::class, 'showConfirmation'])->middleware('signed')->name('confirm');
     Route::post('/{booking}/cancel', [BookingController::class, 'cancelBooking'])->middleware('signed')->name('cancel');
     Route::post('/{booking}/reschedule', [BookingController::class, 'rescheduleBooking'])->middleware('signed')->name('reschedule');
@@ -107,7 +107,8 @@ Route::name('booking.')->prefix('booking')->group(function () {
 
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index']);
 
-Route::middleware(['auth', 'role:master|engineer'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:master|engineer'])->group(function () {
+    Route::get('/admin/employee-documents/{document}', [\App\Http\Controllers\Admin\EmployeeDocumentController::class, 'show'])->name('admin.employee-documents.show');
     Route::get('/analysis', [AdminController::class, 'index'])->name('analysis');
     Route::get('/Admin/user/roles/index', [UserRoleController::class, 'index'])->name('admin.user.roles.index');
     Route::post('/Admin/roles/{user}', [UserRoleController::class, 'update'])->name('admin.roles.update');

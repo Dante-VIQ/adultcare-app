@@ -32,7 +32,7 @@
                         class="rounded-md px-3 py-2 text-gray-800 ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] ">
                         {{ __('Log in') }}
                     </a>
-                    @if (Route::has('register'))
+                    @if (config('access.registration_enabled'))
                         <a href="{{ route('register') }}"
                             class="rounded-md px-3 py-2 text-gray-800 ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20]">
                             {{ __('Register') }}
@@ -69,7 +69,7 @@
                 <x-responsive-nav-link :href="route('login')">
                     {{ __('Log in') }}
                 </x-responsive-nav-link>
-                @if (Route::has('register'))
+                @if (config('access.registration_enabled'))
                     <x-responsive-nav-link :href="route('register')">
                         {{ __('Register') }}
                     </x-responsive-nav-link>

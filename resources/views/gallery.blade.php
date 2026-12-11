@@ -5,24 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amazing Palace - Gallery</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'palace-purple': '#6D28D9',
-                        'palace-purple-light': '#8B5CF6',
-                        'palace-purple-dark': '#5B21B6',
-                        'palace-lavender': '#EDE9FE',
-                        'palace-gold': '#FBBF24',
-                        'palace-cream': '#FAF5FF',
-                    }
-                }
-            }
-        }
-    </script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .gallery-item {
             transition: all 0.3s ease;

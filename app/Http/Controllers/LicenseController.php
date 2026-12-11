@@ -62,7 +62,7 @@ class LicenseController extends Controller
         // Handle file upload
         if ($request->hasFile('document')) {
             $file = $request->file('document');
-            $fileName = time() . '_' . Str::slug($file->getClientOriginalName());
+            $fileName = Str::random(40) . '.' . $file->extension();
             $filePath = $file->storeAs('licenses', $fileName, 'public');
             
             $validated['document_path'] = $filePath;
@@ -129,7 +129,7 @@ class LicenseController extends Controller
             }
 
             $file = $request->file('document');
-            $fileName = time() . '_' . Str::slug($file->getClientOriginalName());
+            $fileName = Str::random(40) . '.' . $file->extension();
             $filePath = $file->storeAs('licenses', $fileName, 'public');
             
             $validated['document_path'] = $filePath;

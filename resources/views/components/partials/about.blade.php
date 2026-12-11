@@ -6,11 +6,11 @@
                 <!-- Images -->
                 <div class="col-lg-5 col-md-12 wow fadeIn" data-wow-delay="0.1s">
                     <div class="d-flex flex-column">
-                        <img class="img-fluid rounded w-75 align-self-end mb-3"
+                        <img loading="lazy" decoding="async" class="img-fluid rounded w-75 align-self-end mb-3"
                              src="{{ $about->image ? asset($about->image) : asset('images/senior transport.webp') }}"
                              alt="Senior Transport">
 
-                        <img class="img-fluid rounded w-50 bg-white pt-3 pe-3"
+                        <img loading="lazy" decoding="async" class="img-fluid rounded w-50 bg-white pt-3 pe-3"
                              src="{{ $about->photo ? asset($about->photo) : asset('images/medical van.webp') }}"
                              alt="Medical Van" style="margin-top: -25%;">
                     </div>

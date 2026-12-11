@@ -5,28 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book a Tour | Amazing Palace Adult Family Home - Seattle</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'gold': '#d4af37',
-                        'royal-blue': '#00308F',
-                        'navy': '#0a2463',
-                        'cream': '#f5f2e9',
-                        'light-blue': '#e8f0f7',
-                        'sage': '#87a96b',
-                        'taupe': '#b8a99a',
-                    },
-                    fontFamily: {
-                        'cormorant': ['Cormorant Garamond', 'serif'],
-                        'montserrat': ['Montserrat', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,7 +191,7 @@
     </style>
 </head>
 @livewireStyles
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+@vite(['resources/css/classic.css', 'resources/js/app.js'])
 
 <body class="montserrat text-gray-800">
     <div class="min-h-screen bg-gray-100">

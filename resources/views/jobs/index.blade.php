@@ -44,8 +44,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/ride-logo.PNG') }}">
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
+        <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link
@@ -214,6 +213,7 @@
             text-decoration: underline;
         }
     </style>
+    @vite(['resources/css/classic.css'])
 </head>
 
 <body class="bg-gray-50">

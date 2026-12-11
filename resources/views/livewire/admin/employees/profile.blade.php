@@ -94,7 +94,7 @@
                         </span>
                     </div>
                     <div class="space-x-2">
-                        <a href="{{ asset($document->file_path) }}"
+                        <a href="{{ route('admin.employee-documents.show', $document) }}"
                            target="_blank"
                            class="py-1 px-3 rounded text-sm" id="view">
                             View

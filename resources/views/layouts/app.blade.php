@@ -432,36 +432,6 @@
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'gold': '#E6D7FF', // Soft Amethyst
-                        'royal-blue': '#5B2D8B', // 'royal-purple': '#5E83DB',
-                        'navy': '#2A123F', //deep purple
-                        'cream': '#f5f2e9',
-                        'purpleDeep': 'rgba(91, 45, 120, 0.35)',
-                        'purpleLight': 'rgba(155, 109, 255, 0.25)',
-                        'light-blue': '#e8f0f7',
-                        'sage': '#87a96b',
-                        'taupe': '#b8a99a',
-                        'palace-purple': '#6D28D9',
-                        'palace-purple-light': '#8B5CF6',
-                        'palace-purple-dark': '#5B21B6',
-                        'palace-lavender': '#EDE9FE',
-                        'palace-gold': '#FBBF24',
-                        'palace-cream': '#FAF5FF',
-                    },
-                    fontFamily: {
-                        'cormorant': ['Cormorant Garamond', 'serif'],
-                        'montserrat': ['Montserrat', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

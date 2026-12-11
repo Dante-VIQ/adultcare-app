@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@config "../../tailwind.config.js";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 #img {
 background-image: url('/images/RIDE TOP.png'); /* Adjust the path as necessary */
