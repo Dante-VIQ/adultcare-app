@@ -41,8 +41,11 @@ it('can run the CSP in report-only mode', function () {
 });
 
 it('does not cache booking confirmations or signed-in pages', function () {
-    $this->actingAs(User::factory()->create())->get('/profile')
-        ->assertHeader('Cache-Control', 'no-store, private');
+    $response = $this->actingAs(User::factory()->create())->get('/profile');
+
+    expect(strtolower((string) $response->headers->get('Cache-Control')))
+        ->toContain('no-store')
+        ->toContain('private');
 });
 
 it('accepts CSP violation reports without a CSRF token', function () {
