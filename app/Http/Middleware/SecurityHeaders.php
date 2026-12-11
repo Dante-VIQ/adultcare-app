@@ -47,6 +47,7 @@ class SecurityHeaders
         // Authenticated pages and anything carrying booking/personal details must not be cached
         // by browsers or shared proxies (and must not be reachable via the back button after logout).
         if ($request->user() || $request->is('booking/confirm/*', 'admin/*', 'Admin/*', 'dashboard', 'profile')) {
+            $headers->remove('Cache-Control');
             $headers->set('Cache-Control', 'no-store, private');
             $headers->set('Pragma', 'no-cache');
         }
@@ -63,11 +64,34 @@ class SecurityHeaders
 
         // Vite dev server (hot reload) in local development only.
         if (app()->environment('local')) {
-            $dev = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://[::1]:5173'];
+            $dev = ['http://localhost:5173', 'http://127.0.0.1:5173'];
             $script = array_merge($script, $dev);
-            $connect = array_merge($connect, $dev, ['ws://localhost:5173', 'ws://127.0.0.1:5173', 'ws://[::1]:5173']);
+            $connect = array_merge($connect, $dev, ['ws://localhost:5173', 'ws://127.0.0.1:5173']);
             $c['style_src'] = array_merge($c['style_src'], $dev);
             $c['img_src'] = array_merge($c['img_src'], $dev);
+
+            $hotFile = public_path('hot');
+            if (is_readable($hotFile)) {
+                $hotUrl = trim((string) file_get_contents($hotFile));
+                $parts = parse_url($hotUrl);
+                $scheme = $parts['scheme'] ?? null;
+                $host = $parts['host'] ?? null;
+                $port = $parts['port'] ?? null;
+
+                // Bracketed IPv6 origins are not accepted as CSP source entries by browsers.
+                if ($scheme === 'http' || $scheme === 'https') {
+                    if ($host && $host !== '::1' && $host !== '[::1]') {
+                        $origin = $scheme . '://' . $host . ($port ? ':' . $port : '');
+                        $script = array_merge($script, [$origin]);
+                        $connect = array_merge($connect, [$origin]);
+                        $c['style_src'] = array_merge($c['style_src'], [$origin]);
+                        $c['img_src'] = array_merge($c['img_src'], [$origin]);
+
+                        $wsScheme = $scheme === 'https' ? 'wss' : 'ws';
+                        $connect = array_merge($connect, [$wsScheme . '://' . $host . ($port ? ':' . $port : '')]);
+                    }
+                }
+            }
         }
 
         $directives = [

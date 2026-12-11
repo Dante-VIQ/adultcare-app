@@ -53,21 +53,20 @@
     <!-- Template Stylesheet -->
     <link href="css/style.css" rel="stylesheet">
     <style>
-
         /* Image Stack Section */
         .image-stack {
             position: relative;
             min-height: 70vh;
-            background-image:  url('/images/DODGE CARAVAN.jpg');
+            background-image: url('/images/facility.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             display: flex;
             align-items: center;
             justify-content: center;
-        
+
         }
-        
+
         /* Foreground image positioned at top 0 left 0 */
         .foreground-image {
             position: absolute;
@@ -76,12 +75,12 @@
             width: 50%;
             max-width: 400px;
             z-index: 50;
-            
+
             /* padding: 30px; */
             /* transform: translateX(-10px) translateY(-10px);
             animation: float 8s ease-in-out infinite; */
         }
-        
+
         /* Text overlay at bottom center */
         .text-overlay {
             position: absolute;
@@ -92,7 +91,7 @@
             width: 90%;
             max-width: 700px;
         }
-        
+
         .quote-box {
             background-color: rgba(255, 255, 255, 0.92);
             color: #1a365d;
@@ -107,8 +106,9 @@
             position: relative;
             overflow: hidden;
         }
-        
-        .quote-box::before, .quote-box::after {
+
+        .quote-box::before,
+        .quote-box::after {
             content: '"';
             position: absolute;
             font-size: 5rem;
@@ -116,163 +116,167 @@
             opacity: 0.2;
             font-family: Georgia, serif;
         }
-        
+
         .quote-box::before {
             top: -20px;
             left: 20px;
         }
-        
+
         .quote-box::after {
             bottom: -50px;
             right: 20px;
         }
- 
 
- 
+
+
         /* Animation for foreground image */
         @keyframes float {
             0% {
                 transform: translateX(-10px) translateY(-10px);
             }
+
             50% {
                 transform: translateX(10px) translateY(10px);
             }
+
             100% {
                 transform: translateX(-10px) translateY(-10px);
             }
         }
-        
-    /* Animation for foreground image */
+
+        /* Animation for foreground image */
         @keyframes float {
             0% {
                 transform: translateX(-10px) translateY(-10px);
             }
+
             50% {
                 transform: translateX(10px) translateY(10px);
             }
+
             100% {
                 transform: translateX(-10px) translateY(-10px);
             }
         }
-        
+
         /* Responsive adjustments */
         @media (max-width: 992px) {
             .foreground-image {
                 width: 55%;
             }
-            
+
             .quote-box {
                 font-size: 1.4rem;
                 padding: 20px 25px;
             }
-            
+
             .logo h1 {
                 font-size: 32px;
             }
         }
-        
+
         @media (max-width: 768px) {
             .foreground-image {
                 width: 70%;
                 max-width: 100%;
             }
-            
+
             .image-stack {
                 min-height: 60vh;
             }
-            
+
             .quote-box {
                 font-size: 1.2rem;
                 padding: 18px 22px;
             }
-            
+
             .logo h1 {
                 font-size: 28px;
             }
-            
+
             .tagline {
                 font-size: 16px;
             }
         }
-        
+
         @media (max-width: 576px) {
             .foreground-image {
                 width: 85%;
                 padding: 20px;
             }
-            
+
             .image-stack {
                 min-height: 50vh;
             }
-            
+
             .quote-box {
                 font-size: 1.1rem;
                 padding: 15px 20px;
             }
-            
+
             .logo {
                 flex-direction: column;
                 gap: 8px;
             }
-            
+
             .logo h1 {
                 font-size: 24px;
             }
-            
+
             .tagline {
                 font-size: 14px;
             }
-            
+
             .features {
                 padding: 25px 20px;
                 grid-template-columns: 1fr;
             }
-            
+
             .feature-card {
                 padding: 25px 20px;
             }
         }
-        
+
         @media (max-width: 400px) {
             .foreground-image {
                 width: 95%;
                 padding: 15px;
             }
-            
+
             .quote-box {
                 font-size: 1rem;
             }
-            
+
             .feature-card {
                 padding: 20px 15px;
             }
-            
+
             .feature-icon {
                 width: 70px;
                 height: 70px;
                 font-size: 2.5rem;
             }
         }
-        
+
         /* Ensure entire car is visible on all devices */
         @media (max-height: 600px) {
             .image-stack {
                 min-height: 80vh;
             }
         }
-        
+
         /* Print styles */
         @media print {
             body {
                 background: white;
                 padding: 0;
             }
-            
+
             .container {
                 box-shadow: none;
                 border-radius: 0;
             }
-            
+
             .image-stack {
                 min-height: 50vh;
             }
@@ -299,8 +303,8 @@
     @livewireScripts
 
     <!-- JavaScript Libraries -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 
     <script src="lib/wow/wow.min.js"></script>
     <script src="lib/easing/easing.min.js"></script>
