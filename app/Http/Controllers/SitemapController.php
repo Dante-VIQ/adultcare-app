@@ -28,7 +28,7 @@ class SitemapController extends Controller
 
         foreach (self::PAGES as $path => [$priority, $changefreq, $views]) {
             $xml .= "  <url>\n";
-            $xml .= '    <loc>' . htmlspecialchars(url($path), ENT_XML1) . "</loc>\n";
+            $xml .= '    <loc>' . htmlspecialchars($this->canonicalUrl($path), ENT_XML1) . "</loc>\n";
             $xml .= '    <lastmod>' . $this->lastModified($views) . "</lastmod>\n";
             $xml .= "    <changefreq>{$changefreq}</changefreq>\n";
             $xml .= "    <priority>{$priority}</priority>\n";
@@ -62,7 +62,7 @@ class SitemapController extends Controller
             "- Address: {$f['address_line']}",
             "- Phone: {$f['phone']}",
             "- Email: {$f['email']}",
-            '- Book online: ' . url('/booking'),
+            '- Book online: ' . $this->canonicalUrl('/booking'),
             '',
             '## Visits you can book (free)',
         ];
@@ -74,14 +74,14 @@ class SitemapController extends Controller
         $lines[] = "- Appointment hours: Monday to Saturday, {$this->hour($hours['start'])} to {$this->hour($hours['end'])} Pacific Time";
         $lines[] = '';
         $lines[] = '## Key pages';
-        $lines[] = '- [Home](' . url('/') . '): Overview of the home and its approach to care';
-        $lines[] = '- [Care services](' . url('/all-services') . '): Memory care, assisted living, respite, rehabilitation and hospice support; pricing and payment options';
-        $lines[] = '- [Book a tour](' . url('/booking') . '): Online scheduling for tours, care assessments and virtual tours';
-        $lines[] = '- [Our facility](' . url('/facility') . '): The home, rooms and grounds';
-        $lines[] = '- [Care team](' . url('/careteam') . '): The people who provide care';
-        $lines[] = '- [About us](' . url('/all-about') . '): Mission and care philosophy';
-        $lines[] = '- [Gallery](' . url('/gallery') . '): Photos of the home';
-        $lines[] = '- [Contact](' . url('/contact') . '): Ways to reach us';
+        $lines[] = '- [Home](' . $this->canonicalUrl('/') . '): Overview of the home and its approach to care';
+        $lines[] = '- [Care services](' . $this->canonicalUrl('/all-services') . '): Memory care, assisted living, respite, rehabilitation and hospice support; pricing and payment options';
+        $lines[] = '- [Book a tour](' . $this->canonicalUrl('/booking') . '): Online scheduling for tours, care assessments and virtual tours';
+        $lines[] = '- [Our facility](' . $this->canonicalUrl('/facility') . '): The home, rooms and grounds';
+        $lines[] = '- [Care team](' . $this->canonicalUrl('/careteam') . '): The people who provide care';
+        $lines[] = '- [About us](' . $this->canonicalUrl('/all-about') . '): Mission and care philosophy';
+        $lines[] = '- [Gallery](' . $this->canonicalUrl('/gallery') . '): Photos of the home';
+        $lines[] = '- [Contact](' . $this->canonicalUrl('/contact') . '): Ways to reach us';
 
         return response(implode("\n", $lines) . "\n", 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
@@ -106,5 +106,12 @@ class SitemapController extends Controller
         }
 
         return date('Y-m-d', $latest ?: time());
+    }
+
+    private function canonicalUrl(string $path): string
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        return $base . ($path === '/' ? '' : '/' . ltrim($path, '/'));
     }
 }
