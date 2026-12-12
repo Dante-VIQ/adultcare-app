@@ -713,23 +713,3 @@
         });
     </script>
 @endpush
-
-@push('schema')
-@php
-$schema = [
-    "@context" => "https://schema.org",
-    "@type" => "LocalBusiness",
-    "name" => "Amazing Palace",
-    "url" => url('/facility'),
-    "description" => "Experience the perfect blend of comfort, safety, and elegance in Auburn's adult family home.",
-    "areaServed" => [
-        "@type" => "Place",
-        "name" => "Auburn, Washington"
-    ]
-];
-@endphp
-
-<script type="application/ld+json">
-{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-</script>
-@endpush

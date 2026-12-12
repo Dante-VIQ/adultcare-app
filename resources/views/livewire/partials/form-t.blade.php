@@ -1,5 +1,5 @@
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold text-center mb-8">Customer Testimonials</h1>
+    <h2 class="text-3xl font-bold text-center mb-8">Customer Testimonials</h2>
 
     @if ($successMessage)
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">

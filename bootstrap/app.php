@@ -19,10 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\AgentDiscovery::class,
         ]);
 
-        // Browsers post CSP violation reports without a CSRF token.
-        $middleware->validateCsrfTokens(except: ['csp-report']);
+        // These machine-to-machine endpoints do not include browser CSRF tokens.
+        $middleware->validateCsrfTokens(except: ['mcp', 'csp-report']);
 
         // Set TRUSTED_PROXIES (comma separated IPs/CIDRs, or *) when running behind a load balancer
         // or reverse proxy so HTTPS detection and client IPs (rate limiting) are correct.

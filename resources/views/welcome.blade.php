@@ -17,4 +17,9 @@
     <script type="application/ld+json">
 {!! \App\Support\Schema::json(\App\Support\Schema::webSite()) !!}
 </script>
+    @if ($servicesSchema = \App\Support\Schema::servicesList())
+    <script type="application/ld+json">
+{!! \App\Support\Schema::json($servicesSchema) !!}
+</script>
+    @endif
 @endpush

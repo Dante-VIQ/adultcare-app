@@ -19,6 +19,17 @@ class SitemapController extends Controller
         '/careteam' => ['0.7', 'monthly', ['careteam']],
         '/gallery' => ['0.7', 'monthly', ['gallery']],
         '/contact' => ['0.8', 'monthly', ['contact']],
+        '/terms' => ['0.3', 'yearly', ['terms']],
+        '/privacy' => ['0.3', 'yearly', ['privacy']],
+    ];
+
+    /** Pages whose content comes from the database: path => model class (lastmod follows the newest row). */
+    private const MODELS = [
+        '/' => [\App\Models\Testimonial::class],
+        '/all-services' => [\App\Models\Service::class],
+        '/all-about' => [\App\Models\About::class],
+        '/careteam' => [\App\Models\Team::class],
+        '/gallery' => [\App\Models\Image::class],
     ];
 
     public function index(): Response
@@ -29,7 +40,7 @@ class SitemapController extends Controller
         foreach (self::PAGES as $path => [$priority, $changefreq, $views]) {
             $xml .= "  <url>\n";
             $xml .= '    <loc>' . htmlspecialchars($this->canonicalUrl($path), ENT_XML1) . "</loc>\n";
-            $xml .= '    <lastmod>' . $this->lastModified($views) . "</lastmod>\n";
+            $xml .= '    <lastmod>' . $this->lastModified($views, $path) . "</lastmod>\n";
             $xml .= "    <changefreq>{$changefreq}</changefreq>\n";
             $xml .= "    <priority>{$priority}</priority>\n";
             $xml .= "  </url>\n";
@@ -82,6 +93,15 @@ class SitemapController extends Controller
         $lines[] = '- [About us](' . $this->canonicalUrl('/all-about') . '): Mission and care philosophy';
         $lines[] = '- [Gallery](' . $this->canonicalUrl('/gallery') . '): Photos of the home';
         $lines[] = '- [Contact](' . $this->canonicalUrl('/contact') . '): Ways to reach us';
+        $lines[] = '- [Terms of Use](' . $this->canonicalUrl('/terms') . ')';
+        $lines[] = '- [Privacy Policy](' . $this->canonicalUrl('/privacy') . ')';
+        $lines[] = '';
+        $lines[] = '## For AI agents';
+        $lines[] = '- Every public page above is also available as Markdown: request it with the header `Accept: text/markdown`.';
+        $lines[] = '- MCP server (read-only, no authentication): ' . $this->canonicalUrl('/mcp') . ' - tools: get_business_info, list_services, list_appointment_types, check_availability';
+        $lines[] = '- MCP server card: ' . $this->canonicalUrl('/.well-known/mcp/server-card.json');
+        $lines[] = '- Sitemap: ' . $this->canonicalUrl('/sitemap.xml');
+        $lines[] = '- Bookings are completed by a person at ' . $this->canonicalUrl('/booking') . '; agents may check availability but cannot book.';
 
         return response(implode("\n", $lines) . "\n", 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
@@ -94,9 +114,18 @@ class SitemapController extends Controller
         return date('g:i A', strtotime($time));
     }
 
-    private function lastModified(array $views): string
+    private function lastModified(array $views, string $path = ''): string
     {
         $latest = 0;
+
+        foreach (self::MODELS[$path] ?? [] as $model) {
+            try {
+                $ts = $model::query()->max('updated_at');
+                $latest = max($latest, $ts ? strtotime((string) $ts) : 0);
+            } catch (\Throwable) {
+                // table missing or database unavailable: fall back to the view's edit date
+            }
+        }
 
         foreach ($views as $view) {
             $file = resource_path("views/{$view}.blade.php");

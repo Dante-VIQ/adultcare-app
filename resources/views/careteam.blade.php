@@ -779,23 +779,3 @@
         });
     </script>
 @endpush
-
-@push('schema')
-@php
-$schema = [
-    "@context" => "https://schema.org",
-    "@type" => "LocalBusiness",
-    "name" => "Amazing Palace",
-    "url" => url('/careteam'),
-    "description" => "At Amazing Palace, we believe that exceptional care begins with exceptional people. Our team of dedicated professionals brings together expertise, compassion, and a genuine commitment to enhancing the lives of our residents",
-    "areaServed" => [
-        "@type" => "Place",
-        "name" => "Auburn, Washington"
-    ]
-];
-@endphp
-
-<script type="application/ld+json">
-{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
-</script>
-@endpush
