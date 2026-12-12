@@ -4,12 +4,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('serves the dynamic sitemap with this site\'s own URLs, including the booking page', function () {
+it('serves a valid dynamic sitemap with canonical public URLs', function () {
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
+    expect(simplexml_load_string($xml))->not->toBeFalse();
     expect($xml)
-        ->toContain(url('/booking'))
-        ->toContain(url('/all-services'))
+        ->toContain('https://amazingpalace.com/booking')
+        ->toContain('https://amazingpalace.com/all-services')
         ->not->toContain('rideaidellc')
         ->not->toContain('/service-area')
         ->not->toContain('/booking/confirm');

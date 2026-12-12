@@ -9,6 +9,8 @@ use Livewire\Attributes\Layout;
 #[Layout('layouts.admin')]
 class AdminAbout extends Component
 {
+    use \App\Livewire\Concerns\AuthorizesAdmin;
+
     public $about;
 
     public function render()

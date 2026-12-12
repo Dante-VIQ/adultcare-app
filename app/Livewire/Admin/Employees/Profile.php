@@ -3,6 +3,8 @@
 namespace App\Livewire\Admin\Employees;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use Livewire\Features\SupportFileUploads\WithFileUploads;
@@ -10,9 +12,15 @@ use Illuminate\Support\Facades\Storage;
 
 class Profile extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, AuthorizesAdmin;
 
-    public $employee, $employeeId;
+    /** Fields an admin may edit inline. Anything else sent by a client is rejected. */
+    private const EDITABLE = ['employee_name', 'employee_id', 'phone_number', 'address', 'drivers_license_number'];
+
+    public $employee;
+
+    #[Locked]
+    public $employeeId;
     public $employee_name;
     public $employee_id;
     public $phone_number;
@@ -64,6 +72,8 @@ class Profile extends Component
     {
         $field = $this->editingField;
 
+        abort_unless(in_array($field, self::EDITABLE, true), 422);
+
         // Validate only the field being edited
         $this->validate([
             $field => 'nullable|string|max:255',
@@ -109,11 +119,11 @@ class Profile extends Component
         ]);
 
         foreach ($this->newDocuments as $document) {
-            $path = $document->store('employee_documents', 'public_direct');
-            $filePath = 'uploads/' . $path;
+            // Private disk: HR documents must never be reachable by URL without signing in.
+            $path = $document->store(EmployeeDocument::FOLDER, EmployeeDocument::DISK);
 
             $this->employee->documents()->create([
-                'file_path' => $filePath,
+                'file_path' => $path,
                 'original_name' => $document->getClientOriginalName(),
                 'file_size' => $document->getSize(),
             ]);
@@ -128,13 +138,10 @@ class Profile extends Component
 
     public function deleteDocument($documentId)
     {
-        $document = EmployeeDocument::findOrFail($documentId);
+        // Scoped to this employee so one employee's page cannot delete another's documents.
+        $document = $this->employee->documents()->findOrFail($documentId);
 
-        // Delete physical file
-        if ($document->file_path && file_exists(public_path($document->file_path))) {
-            unlink(public_path($document->file_path));
-        }
-
+        $document->deleteStoredFile();
         $document->delete();
 
         // Refresh the documents
@@ -153,9 +160,7 @@ class Profile extends Component
 
         // Delete all documents
         foreach ($employee->documents as $document) {
-            if ($document->file_path && file_exists(public_path($document->file_path))) {
-                unlink(public_path($document->file_path));
-            }
+            $document->deleteStoredFile();
             $document->delete();
         }
 

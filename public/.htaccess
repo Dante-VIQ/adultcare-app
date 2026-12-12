@@ -21,6 +21,14 @@
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # ==========================
+    # Serve the smaller WebP copy of an image (file.jpg.webp next to file.jpg) to browsers that accept it
+    # ==========================
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_FILENAME}.webp -f
+    RewriteRule ^(.+)\.(jpe?g|png)$ $1.$2.webp [T=image/webp,E=ACCEPT_WEBP:1,L]
+
+    # ==========================
     # Redirect Trailing Slashes If Not A Folder
     # ==========================
     RewriteCond %{REQUEST_FILENAME} !-d
@@ -36,41 +44,16 @@
 </IfModule>
 
 # ==========================
-# Security Headers (Merged)
+# Security headers for files Apache serves directly (images, CSS, JS).
+# Page responses (CSP, X-Frame-Options, Referrer/Permissions-Policy, HSTS, cache rules) are sent by
+# the Laravel SecurityHeaders middleware, configured in config/security.php. Do not repeat the
+# Content-Security-Policy here: two CSP headers are intersected by browsers and the old one allowed
+# scripts from any https: host.
 # ==========================
 <IfModule mod_headers.c>
-    # Force HTTPS and subdomains (HSTS)
-    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-
-    # Block XSS attacks
-    Header set X-XSS-Protection "1; mode=block"
-
-    # Prevent MIME sniffing
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
     Header set X-Content-Type-Options "nosniff"
-
-    # Anti-clickjacking
-    Header set X-Frame-Options "DENY"
-
-    # ---- Content Security Policy (CSP) ----
-    # Allows Livewire 3, Alpine.js, Vite assets, jQuery, Bootstrap, and CDNs
-    Header set Content-Security-Policy "
-        default-src 'self' https:;
-        script-src 'self' https: 'unsafe-inline' 'unsafe-eval';
-        style-src 'self' https: 'unsafe-inline';
-        img-src 'self' data: https:;
-        font-src 'self' https: data:;
-        connect-src 'self' https:;
-        frame-ancestors 'none';
-        form-action 'self';
-    "
-
-    # Referrer control
     Header set Referrer-Policy "strict-origin-when-cross-origin"
-
-    # Feature/Permissions Policy
-    Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), fullscreen=(self)"
-
-    # Hide server info
     Header unset Server
     Header unset X-Powered-By
 </IfModule>
@@ -90,6 +73,14 @@ Options -Indexes
 <Files .*>
     Require all denied
 </Files>
+
+<IfModule mod_headers.c>
+    # Caches must keep WebP and original variants apart
+    Header append Vary Accept env=ACCEPT_WEBP
+</IfModule>
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+</IfModule>
 
 # Cache control for static assets (Vite build)
 <FilesMatch "\.(jpg|jpeg|png|gif|ico|css|js|woff2|svg|mp4|webp)$">

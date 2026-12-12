@@ -11,7 +11,7 @@ use Livewire\Attributes\Layout;
 #[Layout('layouts.admin')]
 class AdminView extends Component
 {
-    use WithPagination;
+    use WithPagination, \App\Livewire\Concerns\AuthorizesAdmin;
 
     public $search = '';
 

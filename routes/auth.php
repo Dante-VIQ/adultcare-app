@@ -6,6 +6,7 @@ use Livewire\Volt\Volt;
 
 Route::middleware('guest')->group(function () {
     Volt::route('register', 'pages.auth.register')
+        ->middleware(\App\Http\Middleware\EnsureRegistrationEnabled::class)
         ->name('register');
 
     Volt::route('login', 'pages.auth.login')

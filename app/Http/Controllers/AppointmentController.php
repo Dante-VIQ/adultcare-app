@@ -77,7 +77,13 @@ class AppointmentController extends Controller
             // Send email to MASTER_EMAILS from .env (comma-separated). Use send() to avoid queue driver issues.
             $masterRecipients = config('access.master_emails');
             if (empty($masterRecipients)) {
-                $masterRecipients = [config('mail.admin_address_1', 'damalide20@gmail.com')];
+                // No personal address is hard-coded here any more: fall back to the facility inbox.
+                $masterRecipients = array_filter([config('mail.admin_address_1') ?: config('facility.email')]);
+            }
+
+            if (empty($masterRecipients)) {
+                Log::error('Appointment request saved but no staff recipient is configured (MASTER_EMAILS / FACILITY_EMAIL).');
+                return back()->with('success', 'Your appointment request has been submitted successfully!');
             }
 
             Mail::to($masterRecipients)->send(new AppointmentRequestMail($appointment));

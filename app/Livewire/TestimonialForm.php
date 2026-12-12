@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use Livewire\Component;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Models\Testimonial;
 use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
@@ -23,10 +24,10 @@ class TestimonialForm extends Component
     public $successMessage = null;
 
     protected $rules = [
-        'name' => 'required|min:2',
-        'email' => 'required|email',
-        'content' => 'required|min:10',
-        'photo' => 'nullable|image|max:1024',
+        'name' => 'required|string|min:2|max:100',
+        'email' => 'required|email|max:255',
+        'content' => 'required|string|min:10|max:2000',
+        'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1024',
         'rating' => 'required|integer|min:1|max:5',
     ];
 
@@ -44,14 +45,25 @@ class TestimonialForm extends Component
 
     public function create()
     {
+        // Public form: limit submissions per visitor.
+        $key = 'testimonial|' . request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            $this->addError('content', 'Too many submissions. Please try again in a little while.');
+            return;
+        }
+        RateLimiter::hit($key, 3600);
+
         $validated = $this->validate();
 
-        // Handle photo upload
+        // Handle photo upload. The extension is taken from the real file type, never from the
+        // client-supplied name (a PNG named "x.php" must not be stored as .php).
         if ($this->photo) {
-            $extension = $this->photo->getClientOriginalExtension();
-            $filename = Str::slug($this->name) . '-' . time() . '.' . $extension;
+            $filename = Str::random(40) . '.' . $this->photo->extension();
             $validated['photo'] = $this->photo->storeAs('testimonials', $filename, 'public');
         }
+
+        $validated['name'] = strip_tags($validated['name']);
+        $validated['content'] = strip_tags($validated['content']);
 
         Testimonial::create($validated);
 

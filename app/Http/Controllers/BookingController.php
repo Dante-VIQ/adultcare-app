@@ -143,13 +143,16 @@ public function showForm()
                 'success' => true,
                 'message' => 'Booking submitted successfully!',
                 'booking_id' => $booking->booking_number,
-                'redirect_url' => \Illuminate\Support\Facades\URL::signedRoute('booking.confirm', $booking)
+                'redirect_url' => \Illuminate\Support\Facades\URL::temporarySignedRoute('booking.confirm', now()->addHours(48), $booking)
             ]);
 
         } catch (\Exception $e) {
             Log::error('Booking submission failed: ' . $e->getMessage(), [
                 'exception' => $e,
-                'booking_email' => $request->email,
+                // Deliberately NOT logging the request body: it holds names, phone numbers and
+                // care-related notes (personal data).
+                'booking_type' => $request->input('type'),
+                'booking_date' => $request->input('appointment_date'),
             ]);
 
             return response()->json([

@@ -6,7 +6,6 @@ use Spatie\Permission\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -16,14 +15,21 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
-            VerifyCsrfToken::class,
         ]);
 
-        // JSON-RPC endpoint for AI agents (read-only tools, no cookies/session involved)
-        $middleware->validateCsrfTokens(except: ['mcp']);
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\AgentDiscovery::class,
+        ]);
 
-        // Agent discovery: Link headers + Markdown content negotiation on public pages
-        $middleware->web(append: [\App\Http\Middleware\AgentDiscovery::class]);
+        // These machine-to-machine endpoints do not include browser CSRF tokens.
+        $middleware->validateCsrfTokens(except: ['mcp', 'csp-report']);
+
+        // Set TRUSTED_PROXIES (comma separated IPs/CIDRs, or *) when running behind a load balancer
+        // or reverse proxy so HTTPS detection and client IPs (rate limiting) are correct.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -53,7 +53,7 @@
                 </div>
                 <div class="relative">
                     <div class="rounded-2xl overflow-hidden shadow-2xl">
-                        <img src="images/facility.jpg" 
+                        <img loading="lazy" decoding="async" src="images/facility.jpg" 
                              alt="Elegant living room at Amazing Palace" 
                              class="w-full h-96 object-cover">
                     </div>
@@ -139,7 +139,7 @@
                         </div>
                         <div class="order-1 lg:order-2">
                             <div class="rounded-2xl overflow-hidden shadow-2xl">
-                                <img src="images/private_suite.jpg" 
+                                <img loading="lazy" decoding="async" src="images/private_suite.jpg" 
                                      alt="Private suite at Amazing Palace" 
                                      class="w-full h-96 object-cover">
                             </div>
@@ -192,7 +192,7 @@
                         </div>
                         <div>
                             <div class="rounded-2xl overflow-hidden shadow-2xl">
-                                <img src="images/facility.jpg" 
+                                <img loading="lazy" decoding="async" src="images/facility.jpg" 
                                      alt="Deluxe suite at Amazing Palace" 
                                      class="w-full h-96 object-cover">
                             </div>
@@ -245,7 +245,7 @@
                         </div>
                         <div class="order-1 lg:order-2">
                             <div class="rounded-2xl overflow-hidden shadow-2xl">
-                                <img src="images/dining1.jpg" 
+                                <img loading="lazy" decoding="async" src="images/dining1.jpg" 
                                      alt="Companion suite at Amazing Palace" 
                                      class="w-full h-96 object-cover">
                             </div>
@@ -298,7 +298,7 @@
                         </div>
                         <div>
                             <div class="rounded-2xl overflow-hidden shadow-2xl">
-                                <img src="images/companion.jpg" 
+                                <img loading="lazy" decoding="async" src="images/companion.jpg" 
                                      alt="Memory care suite at Amazing Palace" 
                                      class="w-full h-96 object-cover">
                             </div>
@@ -432,7 +432,7 @@
                 
                 <div class="relative">
                     <div class="rounded-2xl overflow-hidden shadow-2xl">
-                        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
                              alt="Safe and secure hallway at Amazing Palace" 
                              class="w-full h-96 object-cover">
                     </div>
@@ -458,7 +458,7 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Elegant living area" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -467,7 +467,7 @@
                 </div>
                 
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Dining room" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -476,7 +476,7 @@
                 </div>
                 
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Private bedroom" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -485,7 +485,7 @@
                 </div>
                 
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Sunroom" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -494,7 +494,7 @@
                 </div>
                 
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1581579431531-5c65f537180d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1581579431531-5c65f537180d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Garden area" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -503,7 +503,7 @@
                 </div>
                 
                 <div class="gallery-image rounded-2xl overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" 
                          alt="Activity room" 
                          class="w-full h-64 object-cover">
                     <div class="p-4 bg-white">
@@ -521,7 +521,7 @@
             <button id="closeModal" class="absolute top-4 right-4 text-white text-3xl z-10">
                 <i class="fas fa-times"></i>
             </button>
-            <img id="modalImage" class="modal-image" src="" alt="">
+            <img loading="lazy" decoding="async" id="modalImage" class="modal-image" src="" alt="">
             <div id="modalCaption" class="text-white text-center mt-4 text-lg"></div>
         </div>
     </div> --}}

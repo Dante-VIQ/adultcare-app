@@ -47,6 +47,7 @@ it('does not allow cancelling or rescheduling without a signed link', function (
 });
 
 it('sends the customer confirmation and the admin notification', function () {
+    config(['booking.email.admin' => 'admin@example.test']);
     Mail::fake();
     $booking = makeBooking();
     $service = app(\App\Services\EmailService::class);
@@ -54,8 +55,8 @@ it('sends the customer confirmation and the admin notification', function () {
     expect($service->sendBookingConfirmation($booking))->toBeTrue();
     expect($service->sendAdminNotification($booking))->toBeTrue();
 
-    Mail::assertSent(BookingConfirmation::class, fn ($m) => $m->hasTo('jane@example.test'));
-    Mail::assertSent(NewBookingNotification::class, fn ($m) => $m->hasTo(config('booking.email.admin')));
+    Mail::assertSent(BookingConfirmation::class, fn($m) => $m->hasTo('jane@example.test'));
+    Mail::assertSent(NewBookingNotification::class, fn($m) => $m->hasTo(config('booking.email.admin')));
 });
 
 it('renders every booking email with real facility details and no placeholders', function () {

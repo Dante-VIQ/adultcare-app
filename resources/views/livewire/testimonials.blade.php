@@ -19,7 +19,7 @@
                     {{-- Header --}}
                     <div class="flex items-center mb-4">
                         @if ($t->photo)
-                            <img src="{{ asset('storage/' . $t->photo) }}"
+                            <img loading="lazy" decoding="async" src="{{ asset('storage/' . $t->photo) }}"
                                 class="h-12 w-12 rounded-full object-cover mr-4" alt="{{ $t->name }}">
                         @else
                             <div class="h-12 w-12 rounded-full bg-gray-200 flex items-center justify-center mr-4">

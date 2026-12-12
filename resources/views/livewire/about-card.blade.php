@@ -23,11 +23,11 @@
                     <div class="grid lg:grid-cols-2 gap-10 items-start">
                         <!-- Images -->
                         <div class="flex flex-col items-end space-y-4">
-                            <img class="rounded-lg w-3/4 shadow-md"
+                            <img loading="lazy" decoding="async" class="rounded-lg w-3/4 shadow-md"
                                 src="{{ $about->image ? asset($about->image) : asset('images/senior transport.webp') }}"
                                 alt="Senior Transport">
 
-                            <img class="rounded-lg w-1/2 shadow-md -mt-12 bg-white p-2"
+                            <img loading="lazy" decoding="async" class="rounded-lg w-1/2 shadow-md -mt-12 bg-white p-2"
                                 src="{{ $about->photo ? asset($about->photo) : asset('images/medical van.webp') }}"
                                 alt="Medical Van">
                         </div>

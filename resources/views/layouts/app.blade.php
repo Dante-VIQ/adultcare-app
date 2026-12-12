@@ -441,36 +441,6 @@
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'gold': '#E6D7FF', // Soft Amethyst
-                        'royal-blue': '#5B2D8B', // 'royal-purple': '#5E83DB',
-                        'navy': '#2A123F', //deep purple
-                        'cream': '#f5f2e9',
-                        'purpleDeep': 'rgba(91, 45, 120, 0.35)',
-                        'purpleLight': 'rgba(155, 109, 255, 0.25)',
-                        'light-blue': '#e8f0f7',
-                        'sage': '#87a96b',
-                        'taupe': '#b8a99a',
-                        'palace-purple': '#6D28D9',
-                        'palace-purple-light': '#8B5CF6',
-                        'palace-purple-dark': '#5B21B6',
-                        'palace-lavender': '#EDE9FE',
-                        'palace-gold': '#FBBF24',
-                        'palace-cream': '#FAF5FF',
-                    },
-                    fontFamily: {
-                        'cormorant': ['Cormorant Garamond', 'serif'],
-                        'montserrat': ['Montserrat', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -512,6 +482,8 @@
             const mobileMenuButton = document.getElementById('mobile-menu-button');
             const mobileMenu = document.getElementById('mobile-menu');
 
+            if (!mobileMenuButton || !mobileMenu) return;
+
             mobileMenuButton.addEventListener('click', function() {
                 mobileMenu.classList.toggle('hidden');
                 // Toggle between bars and X icon
@@ -549,7 +521,10 @@
         });
 
         document.addEventListener('DOMContentLoaded', function() {
-            const heroSwiper = new Swiper('.hero-slider', {
+            const heroSlider = document.querySelector('.hero-slider');
+            if (!heroSlider || typeof Swiper === 'undefined') return;
+
+            const heroSwiper = new Swiper(heroSlider, {
                 // Optional parameters
                 direction: 'horizontal',
                 loop: {{ !empty($heroImages) && count($heroImages) > 1 ? 'true' : 'false' }},
@@ -605,6 +580,8 @@
             const lightboxImage = document.getElementById('lightbox-image');
             const lightboxTitle = document.getElementById('lightbox-title');
             const closeLightbox = document.getElementById('close-lightbox');
+
+            if (!lightboxModal || !lightboxImage || !lightboxTitle || !closeLightbox) return;
 
             // Filter functionality
             filterButtons.forEach(button => {
@@ -675,11 +652,13 @@
 
             // Mobile menu toggle (simplified)
             const mobileMenuBtn = document.querySelector('button.md\\:hidden');
-            mobileMenuBtn.addEventListener('click', function() {
-                alert(
-                    'Mobile menu would open here. In a full implementation, this would toggle a mobile navigation menu.'
-                );
-            });
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    alert(
+                        'Mobile menu would open here. In a full implementation, this would toggle a mobile navigation menu.'
+                    );
+                });
+            }
         });
 
         // Hotel location using Plus Code
@@ -749,7 +728,10 @@
 
         // Open directions in Google Maps using Plus Code
         function openDirections() {
-            const startAddress = document.getElementById('start-address').value;
+            const startAddressInput = document.getElementById('start-address');
+            if (!startAddressInput) return;
+
+            const startAddress = startAddressInput.value;
 
             if (startAddress) {
                 // With starting address and Plus Code destination
@@ -836,7 +818,8 @@
                 </div>
             </div>
         `;
-            document.body.appendChild(qrModal);
+            // Append modal to body if it exists
+            if (document.body) document.body.appendChild(qrModal);
         }
 
         // Initialize on page load
@@ -858,13 +841,14 @@
                 qrButton.className =
                     'text-hotel-gold hover:text-yellow-600 transition flex items-center gap-2 ml-4';
                 qrButton.onclick = showPlusCodeQR;
-                plusCodeSection.querySelector('.flex').appendChild(qrButton);
+                const qrFlex = plusCodeSection.querySelector('.flex');
+                if (qrFlex) qrFlex.appendChild(qrButton);
             }
 
             // Auto-fill current location in directions field
             if (navigator.geolocation) {
                 const locationInput = document.getElementById('start-address');
-                locationInput.addEventListener('click', function() {
+                if (locationInput) locationInput.addEventListener('click', function() {
                     if (!this.dataset.autoFilled) {
                         this.placeholder = 'Detecting your location...';
                         navigator.geolocation.getCurrentPosition(
