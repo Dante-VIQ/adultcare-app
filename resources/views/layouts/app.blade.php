@@ -58,6 +58,11 @@
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     @stack('head')
     @stack('schema')
+    @foreach (\App\Support\Schema::forPage(request()->path(), $pageTitle, $pageDescription) as $schemaBlock)
+        <script type="application/ld+json">
+{!! \App\Support\Schema::json($schemaBlock) !!}
+</script>
+    @endforeach
 <script src="https://analytics.ahrefs.com/analytics.js" data-key="YFX8ec3HEiPJXmU1uM5BDg" async></script>
 
     <style>

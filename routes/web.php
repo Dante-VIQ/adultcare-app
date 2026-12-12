@@ -201,3 +201,13 @@ Route::middleware(['auth', 'role:master|engineer'])->group(function () {
 // routes/web.php
 
 require __DIR__ . '/auth.php';
+
+// AI agent discovery: MCP server card + read-only MCP endpoint
+Route::get('/.well-known/mcp/server-card.json', [App\Http\Controllers\McpController::class, 'serverCard']);
+Route::match(['GET', 'DELETE'], '/mcp', [App\Http\Controllers\McpController::class, 'notAllowed']);
+Route::options('/mcp', [App\Http\Controllers\McpController::class, 'options']);
+Route::post('/mcp', [App\Http\Controllers\McpController::class, 'handle'])->middleware('throttle:60,1')->name('mcp');
+
+// Legal pages
+Route::view('/terms', 'terms')->name('terms');
+Route::view('/privacy', 'privacy')->name('privacy');

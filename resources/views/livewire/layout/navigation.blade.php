@@ -29,7 +29,7 @@ new class extends Component {
                     </div>
                     <div class="block">
                         <a href="/" class="block hover:opacity-90 transition-opacity">
-                            <h1 class="cormorant text-xl sm:text-2xl font-bold text-navy leading-tight">Amazing Palace</h1>
+                            <div class="cormorant text-xl sm:text-2xl font-bold text-navy leading-tight">Amazing Palace</div>
                             <p class="text-xs font-semibold text-navy tracking-wider">ADULT FAMILY HOME</p>
                         </a>
                     </div>

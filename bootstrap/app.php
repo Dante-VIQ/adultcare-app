@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             VerifyCsrfToken::class,
         ]);
+
+        // JSON-RPC endpoint for AI agents (read-only tools, no cookies/session involved)
+        $middleware->validateCsrfTokens(except: ['mcp']);
+
+        // Agent discovery: Link headers + Markdown content negotiation on public pages
+        $middleware->web(append: [\App\Http\Middleware\AgentDiscovery::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

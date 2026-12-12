@@ -278,6 +278,7 @@
 
                 <div class="text-center md:text-right">
                     <p class="text-gray-400 mb-4">&copy; {{ date('Y') }} Amazing Palace Adult Family Home. All rights reserved.</p>
+                    <p class="text-gray-400 mb-4 text-sm"><a href="{{ url('/terms') }}" class="hover:text-gold transition">Terms of Use</a> <span aria-hidden="true">&middot;</span> <a href="{{ url('/privacy') }}" class="hover:text-gold transition">Privacy Policy</a></p>
                     <div class="flex space-x-4 justify-center md:justify-end">
                         <a href="#"
                             class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-gold transition">
